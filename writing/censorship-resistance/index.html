@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-Hant-TW"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>抗審查是眾人奪回自由，還是讓誰漁翁得利？ — canfly.me</title><meta name="description" content="從 EF Mandate、ePBS（EIP-7732）到 FOCIL（EIP-7805），拆解 Ethereum 抗審查機制底下真正得利的是誰。"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/_astro/index.BSMGKhZy.css"></head> <body> <div class="page"> <header class="site-head"> <a class="wordmark" href="/">canfly.me</a> <nav class="head-links" aria-label="Site navigation"> <span class="lang-toggle"> <strong>中文</strong> <span class="sep">/</span> <a href="/en/writing/censorship-resistance/">EN</a> </span> <a href="https://x.com/canfly1019" target="_blank" rel="noreferrer">X</a> <a href="https://github.com/canfly1019" target="_blank" rel="noreferrer">GitHub</a> </nav> </header> <div class="masthead-rule" aria-hidden="true"></div> <main>  <article class="article-wrap"> <a class="back-link" href="/">← 返回全部文章</a> <header class="article-head"> <div class="article-meta"> <time datetime="2026-06-21">2026-06-21</time>  </div> <h1>抗審查是眾人奪回自由，還是讓誰漁翁得利？</h1> <p class="article-dek">從 EF Mandate、ePBS（EIP-7732）到 FOCIL（EIP-7805），拆解 Ethereum 抗審查機制底下真正得利的是誰。</p>  </header> <div class="article-body lang-zh"> <blockquote>
+<p>人們把自由當作理想，但真正在面臨選擇的時候，卻往往選擇利益。FOCIL（EIP-7805），我往下讀越來越覺得這層「自由」底下好像還包著別的東西。<strong>究竟真正能從這些機制裡得利的是誰？</strong></p>
+</blockquote>
+<h2 id="ethereum-foundation-的理想藍圖">Ethereum Foundation 的理想藍圖</h2>
+<p>2026 年 3 月，Ethereum Foundation 發布了一份名為 EF Mandate 的文件，並將其定位為 constitution（憲法）、manifesto（宣言）、operating guide（操作指南）的融合體。</p>
+<p>文件的核心是四條主要的原則，統稱為 CROPS：Censorship Resistance（抗審查）、Open Source（開源）、Privacy（隱私）、Security（安全），說明這幾項原則對 Ethereum 來說不只是一種努力的方向，而是不可妥協的底限。</p>
+<p>更有趣的是關於 EF 如何定位自己：不是 Ethereum 的老大，而是守護者（steward）。EF 期望透過建立原則使得生態逐漸成熟，在未來刻意減少自身影響力，甚至設定了一個 walk-away test：「就算 EF 消失了，Ethereum 照樣能順利運轉」當作成功的指標。</p>
+<p>這樣的藍圖看來高尚且美好，但也浮現出了一個問題，當守護者退位，誰會來接續坐這個位子？那些不屬於誰的公共財，又由誰來維護？</p>
+<p>這篇文章將從 Censorship Resistance（抗審查）的角度去討論。</p>
+<h2 id="現有機制與角色">現有機制與角色</h2>
+<p>一筆交易要真正上鏈，關係到許多不同的角色，而 Ethereum 的協議，現階段只認得其中的一部分。在這邊我們把協議寫進規則、正式承認的那些叫體制內，另一群協議連名字都沒寫、卻握著最關鍵權力的，叫體制外。</p>
+<p>先看體制內。最底層的角色是 validator，在 Ethereum 質押至少 32 ETH 換來的一個「共識身分」。每隔十幾秒，系統從眾多 validator 之中抽一個當 proposer，負責提出這一輪的區塊，其餘絕大多數的 validator 當 attester，對被提出的區塊投票，決定它算不算數。聽起來很順：抽籤、出塊、投票，不斷重複。</p>
+<p>但這套乾淨的設計底下，長出了一個協議沒設計過的影子經濟，也就是我們常聽到的 MEV（Maximal Extractable Value）。交易的選擇跟排序本身就影響能賺到多少錢，把某筆套利擺前面、把某筆清算插隊、在使用者的交易前後使用交易夾擊，就可能榨出可觀利潤。要把一個區塊的 MEV 榨到最高，需要很專業的演算法和基礎設施，一般 validator 根本做不來。</p>
+<p>於是分工，也就是 PBS（Proposer-Builder Separation）出現了，出塊被外包給一種新角色 builder：一群技術高超的私人專家，專門組裝「MEV 最大化」的完整區塊，再開價賣給 proposer。proposer 不需要自己組區塊，只要挑出價最高的那個，然後進行簽名、廣播。</p>
+<p>但這裡有個信任難題：builder 不敢先把完整區塊交出來（怕 proposer 偷走裡面的 MEV），proposer 也不敢盲目購買（怕 builder 塞他一顆垃圾區塊）。因此出現了 relay 這個中間人角色。builder 把完整區塊交給 relay，relay 驗證它有效，然後只給 proposer 看區塊的 header 和出價金額。proposer 盲簽之後，relay 才釋出完整內容，使得雙方之間的交易順利完成。</p>
+<p>這個機制有幾個問題值得思考。第一，這整套體制外並不是少數案例：目前超過八成的 Ethereum 區塊都是這樣建出來的；第二，relay 能挑區塊，甚至進行審查，例如：一個「OFAC-compliant」的 relay，就會直接拒絕任何含有 Tornado Cash 交易的區塊；第三，做著這份全網命脈工作的 relay 並不賺錢，多半是虧本在跑。</p>
+<p>現在退一步看整個流程，我們會發現 proposer（體制內官方認證「出塊」的角色）早就不自己出塊了。他們把出塊權間接讓給體制外的 builder，自己只負責簽個名。真正決定「什麼能進區塊、什麼被擋在門外」的權力，已經整個跑到協議之外，而做苦工的 relay 不收一毛錢，坐收價值的 builder 才是真正的贏家。</p>
+<p><img src="https://hackmd.io/_uploads/rk8hNorMzx.png" alt="圖一｜① 原本機制：權力在牆外，relay 可審查"></p>
+<h2 id="將-builder-納入體制內">將 Builder 納入體制內</h2>
+<p>因此，Ethereum 想把交出去的權力收回來。</p>
+<p>2026 年 Q3 Ethereum 主網預計迎來 Glamsterdam 升級，其中有一個關鍵協議：EIP-7732，也就是 ePBS（Enshrined Proposer-Builder Separation）。其實也就是把原本在協議外野生的那套 proposer-builder 分工，正式寫進協議規則裡。</p>
+<p>具體來說 ePBS 把「builder 與 proposer 之間的交易方法」搬進協議內：出價、承諾、付款，全部改由協議自己用規則保證。這麼一來，當中間人的 relay 就會完全被取代掉。還記得剛剛說 relay 是上一節的審查關鍵嗎？從這個角度看，ePBS 是貨真價實的去中心化：它取代了一個被信任的第三方，也拔掉了一個現存的審查向量。</p>
+<p>但於此同時，「寫進協議」不只是收編，也是加冕。builder 原本是體制外沒名沒分的角色（即使他們壟斷 MEV 坐等收錢），ePBS 卻把它請進體制內，給他們親自認證的正式席位。換句話說，協議一邊拔掉 relay，一邊讓 builder 名正言順了。</p>
+<p>而在 Glamsterdam 升級，沒有對 builder 的出塊內容進行規範，也就是說 builder 能夠掌握審查大權。</p>
+<p><img src="https://hackmd.io/_uploads/BynxBjBGfx.png" alt="圖二｜② Builder 納入體系（ePBS / EIP-7732）：relay 被設計掉，builder 加冕但無人約束"></p>
+<h2 id="對區塊進行抗審查讓被排除的交易得以執行">對區塊進行抗審查：讓被排除的交易得以執行</h2>
+<p>Glamsterdam 的下一次升級 Hegotá，才正式對區塊進行抗審查。主要是 EIP-7805，也就是 FOCIL（Fork-Choice enforced Inclusion Lists）。</p>
+<p>FOCIL 要解決的正是這整篇開頭那個問題：一些交易總被體制外的 builder、relay 默默丟掉，永遠上不了鏈。ePBS 雖拿掉了 relay 的審查，但 builder 自己照樣能挑、能擋。FOCIL 於是強迫打包區塊時必須收某些特定交易，讓那些原本被拒收的交易（OFAC、Tornado Cash），不管 builder 願不願意，都得進區塊。這就是直接對應 EF Mandate 的「抗審查」。</p>
+<p>機制是這樣，每一個 slot，協議除了一樣抽一個 proposer 並指派一群 attester 之外，還會多抽一小組 validator，組成 IL（Inclusion List）committee。這一小組的每個成員，各自根據自己看到的 mempool，寫一份「必須收的交易」清單。attester 只會對符合清單的區塊投票，敢漏收任一交易的區塊將拿不到票，也就會被丟棄。</p>
+<p>這設計有個漂亮的地方：它只需符合 1-of-N 誠實的規則，committee 裡只要有一個誠實成員把交易放進清單，它就變成全網強制必收。要審查掉一筆交易，就得讓 IL committee 的所有成員都不把交易放到清單上才行。也就是說只要 committee 裡有一個誠實的人，就能擋下審查。</p>
+<p>到這邊故事看起來終於要有個好結局了：理想被寫進協議、機制被排進升級，審查有了相對應的規範當作解藥。</p>
+<p>但這麼理想的機制不會發生任何問題嗎？這樣的規範權力掌握在誰手上？又是不是真的自由？</p>
+<p><img src="https://hackmd.io/_uploads/Hy7XrjHGGg.png" alt="圖三｜③ IL committee 加入（FOCIL / EIP-7805）：給 builder 套上必收清單的韁繩"></p>
+<h2 id="值得討論的問題">值得討論的問題</h2>
+<h3 id="對-builder-的先收編後規範">對 builder 的先收編後規範</h3>
+<p>ePBS 先把 builder 寫進協議，FOCIL 在下一次升級才約束他們，中間隔著一次 hard fork 間隔。在這段空窗裡，builder 的權力被坐實，卻沒有任何約束。</p>
+<h3 id="il-committee-沒有激勵">IL Committee 沒有激勵</h3>
+<p>FOCIL 的 IL committee 做「保障全網抗審查」這件事，卻領不到任何報酬。協議沒給激勵，要如何期望 IL Committee 會出於善意列出抗審查交易清單？</p>
+<h3 id="1-of-n-是一種理想">1-of-N 是一種理想</h3>
+<p>FOCIL 的安全只需要一個誠實成員就能順利運作，聽起來很穩，但這成立的前提是成員彼此獨立。FOCIL 沒規定成員「該怎麼挑交易進清單」，留給各家 client 自己實作，原意是用多樣性擋審查。但若各家最後都收斂到同一套簡單規則，就會變成表面上去中心化，實際上是集體審查。</p>
+<h3 id="focil-管理邊界">FOCIL 管理邊界</h3>
+<p>FOCIL 也是有管理界線存在的，今天絕大多數使用者活在 L2 上，L2 那些中心化的 sequencer FOCIL 完全管不到；除此之外，就算能強迫鏈上區塊收進一筆交易，也擋不住鏈下 RPC provider、法律與監管的施壓。協議能讓區塊收進交易，卻擋不了政府對交易的宣判。</p>
+<h2 id="究竟是誰得利">究竟是誰得利</h2>
+<p>結合以上幾點，這份「抗審查的自由」不但沒人付錢支持、不一定去中心化，更不一定在使用者真正所在的地方。於是那個被推遲了的問題再也躲不掉，如果這份自由這麼薄弱，那到底是為了誰而存在？</p>
+<p>或許 builder 們終於有了協議的承認，能夠更加順利的進行出塊交易；或許 IL Committee 有了能夠讓特定交易上鏈的權利，能夠藉此取得某些利益；或許誰的交易終於不再因為任何因素被卡著不上鏈，或許未來某個社群或組織會接手 EF，對此進行更多規範？</p>
+<p>真正獲利的，大概就是靠「可信中立」這個故事獲利的 ETH 持有者吧 w</p>
+<p>說到底，如果我的交易不會出現在 OFAC 制裁名單上，我也不使用 Tornado Cash，也許我永遠都不需要那樣的抗審查。但，誰知道呢？我們所追求的自由，某種程度上來說也只是信任跟權益重新規範也說不定？</p>
+<hr>
+<details>
+<summary>補充筆記</summary>
+<p><strong>其他 Glamsterdam 的 EIP</strong></p>
+<ul>
+<li>EIP-7928 block-level access lists</li>
+<li>EIP-8037 gas repricing</li>
+</ul>
+<p><strong>分層補充</strong></p>
+<ul>
+<li>共識層（Consensus Layer）管 PoS：誰出塊、誰投票、fork-choice、finality。「這顆區塊算不算數」。</li>
+<li>執行層（Execution Layer）管 EVM：交易、合約、state、gas。「交易跑起來會發生什麼」。</li>
+<li>2022 前兩條鏈分開升級，The Merge 之後變同一次 hard fork 同時升級。</li>
+<li>base layer = protocol layer = Layer 1 = 主網本身。</li>
+</ul>
+<p><strong>Fork</strong></p>
+<ul>
+<li>Hard Fork</li>
+<li>Soft Fork：2016 The DAO 事件考慮過之外，Ethereum 幾乎不適用</li>
+<li>Chain Fork / reorg：主要網路延遲造成</li>
+<li>Fork-Choice 處理 Chain Fork，但也可以故意拒絕一個 proposer 提的 block（即使沒有延遲）</li>
+</ul>
+<p><strong>名詞</strong></p>
+<ul>
+<li>OFAC = Office of Foreign Assets Control（美國外國資產控制辦公室）</li>
+</ul>
+<p><strong>PoS of Ethereum</strong></p>
+<ul>
+<li>Slot：1 slot = 12 sec = the time a block should be produced = 1/32 epoch</li>
+</ul>
+</details> </div> </article>  </main> </div> </body></html>
